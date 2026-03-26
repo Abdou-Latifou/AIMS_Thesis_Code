@@ -1,0 +1,21 @@
+Model,Crisis,N,RMSE,MAE,MAPE (%),R2,Dir_Acc (%),Split
+SARIMAX,Global Financial Crisis,358,213.12,158.15,1.6322,0.9893,43.42,TRAIN [in-sample]
+LSTM,Global Financial Crisis,0,,,,,,Non couvert
+ANN-BR,Global Financial Crisis,358,83.18,34.05,0.3482,0.9984,90.76,TRAIN [in-sample]
+ANN-LM,Global Financial Crisis,358,80.76,26.17,0.2664,0.9985,93.0,TRAIN [in-sample]
+Regime-Hybrid,Global Financial Crisis,358,215.78,159.35,1.6429,0.989,43.98,TRAIN [in-sample]
+SARIMAX,European Debt Crisis,530,135.3,97.1,0.839,0.9777,51.61,TRAIN [in-sample]
+LSTM,European Debt Crisis,0,,,,,,Non couvert
+ANN-BR,European Debt Crisis,530,45.65,23.42,0.2022,0.9975,89.79,TRAIN [in-sample]
+ANN-LM,European Debt Crisis,530,43.04,18.09,0.1563,0.9977,91.3,TRAIN [in-sample]
+Regime-Hybrid,European Debt Crisis,530,134.47,95.5,0.8249,0.978,50.28,TRAIN [in-sample]
+SARIMAX,COVID-19 Pandemic,92,822.37,583.88,2.4652,0.8945,48.35,TRAIN [in-sample]
+LSTM,COVID-19 Pandemic,0,,,,,,Non couvert
+ANN-BR,COVID-19 Pandemic,92,222.16,118.6,0.5002,0.9923,91.21,VAL [in-sample]
+ANN-LM,COVID-19 Pandemic,92,206.33,100.3,0.4241,0.9934,91.21,VAL [in-sample]
+Regime-Hybrid,COVID-19 Pandemic,92,844.66,595.08,2.5245,0.8887,47.25,TRAIN [in-sample]
+SARIMAX,Post-COVID Uncertainty,225,427.34,335.09,1.0274,0.939,50.45,TEST [OOS]
+LSTM,Post-COVID Uncertainty,91,492.55,388.92,1.2104,0.9057,50.0,VAL [in-sample]
+ANN-BR,Post-COVID Uncertainty,225,122.44,70.65,0.2159,0.995,90.62,VAL [in-sample]
+ANN-LM,Post-COVID Uncertainty,225,111.15,51.86,0.1589,0.9959,93.3,VAL [in-sample]
+Regime-Hybrid,Post-COVID Uncertainty,225,417.46,326.23,1.0003,0.9418,53.12,TEST [OOS]

@@ -1,0 +1,659 @@
+% =============================================================================
+% CODE LATEX POUR LES SCHEMAS ET TABLEAUX DU MEMOIRE
+% Prediction des Indices Boursiers par Reseaux de Neurones Hybrides
+% =============================================================================
+
+% Preambule requis dans le document principal:
+% \usepackage{tikz}
+% \usepackage{pgfplots}
+% \usepackage{booktabs}
+% \usepackage{multirow}
+% \usepackage{colortbl}
+% \usepackage{xcolor}
+% \usetikzlibrary{shapes,arrows,positioning,calc,fit,backgrounds,decorations.pathreplacing}
+
+% Definir les couleurs
+\definecolor{primaryblue}{RGB}{52, 152, 219}
+\definecolor{primaryred}{RGB}{231, 76, 60}
+\definecolor{primarygreen}{RGB}{46, 204, 113}
+\definecolor{primaryorange}{RGB}{243, 156, 18}
+\definecolor{primarypurple}{RGB}{155, 89, 182}
+\definecolor{darkteal}{RGB}{26, 188, 156}
+\definecolor{darkblue}{RGB}{44, 62, 80}
+
+% =============================================================================
+% FIGURE 1: PIPELINE DE PREDICTION
+% =============================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    box/.style={rectangle, rounded corners, draw=black, thick,
+                minimum width=2.5cm, minimum height=1cm,
+                text centered, font=\small\bfseries},
+    arrow/.style={->, thick, >=stealth}
+]
+
+% Titre
+\node[font=\Large\bfseries] at (6,8) {Pipeline de Prediction des Indices Boursiers};
+
+% Premiere ligne
+\node[box, fill=primaryblue, text=white] (data) at (0,6) {Donnees\\Brutes};
+\node[box, fill=primarypurple, text=white] (preprocess) at (3,6) {Preprocessing};
+\node[box, fill=primaryred, text=white] (tests) at (6,6) {Tests\\Statistiques};
+\node[box, fill=primaryorange, text=white] (features) at (9,6) {Feature\\Engineering};
+
+% Fleches premiere ligne
+\draw[arrow] (data) -- (preprocess);
+\draw[arrow] (preprocess) -- (tests);
+\draw[arrow] (tests) -- (features);
+
+% Division
+\node[box, fill=darkteal, text=white] (split) at (6,4) {Division 70/15/15};
+\draw[arrow] (features) -- (split);
+
+% Modeles
+\node[box, fill=primaryred, text=white] (sarimax) at (0,2) {SARIMAX};
+\node[box, fill=primaryblue, text=white] (lstm) at (3,2) {LSTM};
+\node[box, fill=primarypurple, text=white] (annlm) at (6,2) {ANN-LM};
+\node[box, fill=primaryorange, text=white] (annbr) at (9,2) {ANN-BR};
+\node[box, fill=darkteal, text=white] (hybrid) at (3,0) {Hybride\\ARIMA-ANN};
+\node[box, fill=primarygreen, text=white] (regime) at (6,0) {Regime-\\Hybrid};
+
+% Fleches vers modeles
+\draw[arrow, gray] (split) -- (sarimax);
+\draw[arrow, gray] (split) -- (lstm);
+\draw[arrow, gray] (split) -- (annlm);
+\draw[arrow, gray] (split) -- (annbr);
+\draw[arrow, gray] (lstm) -- (hybrid);
+\draw[arrow, gray] (annlm) -- (regime);
+
+% Evaluation
+\node[box, fill=darkblue, text=white, minimum width=5cm] (eval) at (4.5,-2) {EVALUATION: RMSE, MAE, MAPE, DA};
+\draw[arrow, gray] (sarimax) -- (eval);
+\draw[arrow, gray] (hybrid) -- (eval);
+\draw[arrow, gray] (regime) -- (eval);
+\draw[arrow, gray] (annbr) -- (eval);
+
+\end{tikzpicture}
+\caption{Pipeline de prediction des indices boursiers}
+\label{fig:pipeline}
+\end{figure}
+
+
+% =============================================================================
+% FIGURE 2: ARCHITECTURE LSTM
+% =============================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=1cm,
+    gate/.style={circle, draw=black, thick, minimum size=0.8cm,
+                 text centered, font=\small\bfseries},
+    op/.style={circle, draw=black, thick, minimum size=0.6cm,
+               text centered, font=\large},
+    arrow/.style={->, thick, >=stealth}
+]
+
+% Titre
+\node[font=\Large\bfseries] at (5,7) {Architecture d'une Cellule LSTM};
+
+% Cell state line
+\draw[primaryblue, very thick, ->] (0,5) -- (10,5) node[right] {$C_t$};
+\node[left] at (0,5) {$C_{t-1}$};
+
+% Hidden state line
+\draw[primaryred, very thick, ->] (0,1) -- (10,1) node[right] {$h_t$};
+\node[left] at (0,1) {$h_{t-1}$};
+
+% Gates
+\node[gate, fill=primaryred, text=white] (forget) at (2,3) {$f_t$};
+\node[gate, fill=primarygreen, text=white] (input) at (4,3) {$i_t$};
+\node[gate, fill=primarypurple, text=white] (candidate) at (4,4) {$\tilde{C}$};
+\node[gate, fill=primaryorange, text=white] (output) at (7,3) {$o_t$};
+
+% Operators
+\node[op] (mult1) at (2,5) {$\times$};
+\node[op] (mult2) at (5,5) {$\times$};
+\node[op] (add) at (3.5,5) {$+$};
+\node[op] (mult3) at (7,2) {$\times$};
+
+% tanh
+\node[rectangle, rounded corners, draw=black, fill=darkteal, text=white,
+      minimum width=1cm, minimum height=0.5cm] (tanh) at (7,4) {tanh};
+
+% Connections
+\draw[arrow] (forget) -- (mult1);
+\draw[arrow] (input) -- (mult2);
+\draw[arrow] (candidate) -- (mult2);
+\draw[arrow] (mult1) -- (add);
+\draw[arrow] (mult2) -- (add);
+\draw[arrow, primaryblue, thick] (add) -- (8,5);
+\draw[arrow] (8,5) -- (tanh);
+\draw[arrow] (tanh) -- (mult3);
+\draw[arrow] (output) -- (mult3);
+
+% Input
+\node[rectangle, rounded corners, draw=black, fill=primaryblue, text=white,
+      minimum width=1cm] at (5,0) {$x_t$};
+
+% Labels
+\node[below=0.2cm of forget, font=\scriptsize] {Forget Gate};
+\node[below=0.2cm of input, font=\scriptsize] {Input Gate};
+\node[below=0.2cm of output, font=\scriptsize] {Output Gate};
+
+\end{tikzpicture}
+\caption{Architecture detaillee d'une cellule LSTM}
+\label{fig:lstm}
+\end{figure}
+
+
+% =============================================================================
+% FIGURE 3: ARCHITECTURE MLP
+% =============================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    neuron/.style={circle, draw=black, thick, minimum size=0.5cm},
+    arrow/.style={->, gray, thin}
+]
+
+% Configuration [32, 16]
+\node[font=\bfseries] at (3,6) {Architecture ANN: [32, 16]};
+
+% Input layer (10 neurons)
+\foreach \i in {1,...,5} {
+    \node[neuron, fill=primaryblue] (I\i) at (0, 5-\i*0.8) {};
+}
+\node at (0, -1) {\small Input (10 lags)};
+
+% Hidden layer 1 (32 neurons - showing 6)
+\foreach \i in {1,...,6} {
+    \node[neuron, fill=primarygreen] (H1\i) at (2, 5.5-\i*0.9) {};
+}
+\node at (2, -1) {\small Hidden 1 (32)};
+\node at (2, -0.2) {\scriptsize tanh};
+
+% Hidden layer 2 (16 neurons - showing 4)
+\foreach \i in {1,...,4} {
+    \node[neuron, fill=primarypurple] (H2\i) at (4, 4-\i*0.9) {};
+}
+\node at (4, -1) {\small Hidden 2 (16)};
+\node at (4, -0.2) {\scriptsize tanh};
+
+% Output layer
+\node[neuron, fill=primaryorange] (O) at (6, 2) {};
+\node at (6, -1) {\small Output (1)};
+\node at (6, -0.2) {\scriptsize linear};
+
+% Connections Input -> Hidden1
+\foreach \i in {1,...,5} {
+    \foreach \j in {1,...,6} {
+        \draw[arrow] (I\i) -- (H1\j);
+    }
+}
+
+% Connections Hidden1 -> Hidden2
+\foreach \i in {1,...,6} {
+    \foreach \j in {1,...,4} {
+        \draw[arrow] (H1\i) -- (H2\j);
+    }
+}
+
+% Connections Hidden2 -> Output
+\foreach \i in {1,...,4} {
+    \draw[arrow] (H2\i) -- (O);
+}
+
+% Dots for hidden neurons
+\node at (0, 0.5) {...};
+\node at (2, -0.8) {...};
+\node at (4, 0.1) {...};
+
+\end{tikzpicture}
+\caption{Architecture MLP pour ANN-LM et ANN-BR}
+\label{fig:mlp}
+\end{figure}
+
+
+% =============================================================================
+% FIGURE 4: MODELE HYBRIDE ARIMA-ANN
+% =============================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    box/.style={rectangle, rounded corners, draw=black, thick,
+                minimum width=2.5cm, minimum height=1cm,
+                text centered, font=\small\bfseries},
+    arrow/.style={->, thick, >=stealth}
+]
+
+% Titre
+\node[font=\Large\bfseries] at (4,7) {Modele Hybride ARIMA-ANN};
+
+% Equation
+\node[rectangle, rounded corners, draw=black, fill=gray!20] at (4,6)
+     {$y_t = L_t + N_t + \varepsilon_t$};
+
+% Input
+\node[box, fill=primaryblue, text=white] (input) at (0,4) {$y_t$\\(Series)};
+
+% ARIMA
+\node[box, fill=primaryred, text=white] (arima) at (3,4) {ARIMA(p,0,q)\\Lineaire};
+\draw[arrow] (input) -- (arima);
+
+% L_t
+\node[box, fill=primarypurple, text=white] (lt) at (6,4) {$\hat{L}_t$};
+\draw[arrow] (arima) -- (lt);
+
+% Residuals
+\node[box, fill=primaryorange, text=white] (residuals) at (3,2) {Residus\\$e_t = y_t - \hat{L}_t$};
+\draw[arrow] (arima) -- (residuals);
+
+% ANN
+\node[box, fill=primarygreen, text=white] (ann) at (6,2) {ANN\\Non-lineaire};
+\draw[arrow] (residuals) -- (ann);
+
+% N_t
+\node[box, fill=primarypurple, text=white] (nt) at (9,2) {$\hat{N}_t$};
+\draw[arrow] (ann) -- (nt);
+
+% Combination
+\node[box, fill=darkblue, text=white, minimum width=4cm] (output) at (7.5,0)
+     {$\hat{y}_t = \hat{L}_t + \hat{N}_t$};
+\draw[arrow, gray] (lt) -- (output);
+\draw[arrow, gray] (nt) -- (output);
+
+\end{tikzpicture}
+\caption{Architecture du modele Hybride ARIMA-ANN}
+\label{fig:hybrid}
+\end{figure}
+
+
+% =============================================================================
+% FIGURE 5: MODELE REGIME-HYBRID
+% =============================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=1cm,
+    box/.style={rectangle, rounded corners, draw=black, thick,
+                minimum width=3cm, minimum height=0.8cm,
+                text centered, font=\small\bfseries},
+    arrow/.style={->, thick, >=stealth}
+]
+
+% Titre
+\node[font=\Large\bfseries] at (3,9) {Architecture Regime-Hybrid};
+
+% Features
+\node[box, fill=primaryblue, text=white, minimum height=2cm, minimum width=4cm] (features) at (0,6.5)
+     {Features (15)\\$r_{t-1},...,r_{t-10}$\\$\sigma_t^{21}, \Delta\sigma_t$\\Regime $\in \{0,1\}$};
+
+% Normalisation
+\node[box, fill=primarypurple, text=white] (norm) at (5,7) {MinMaxScaler};
+\draw[arrow] (features) -- (norm);
+
+% Dense 1
+\node[box, fill=primarygreen, text=white] (dense1) at (5,5.5) {Dense (32/64)\\tanh + L2};
+\draw[arrow] (norm) -- (dense1);
+
+% Dropout
+\node[box, fill=primaryred, text=white] (dropout) at (5,4) {Dropout (0.1-0.3)};
+\draw[arrow] (dense1) -- (dropout);
+
+% Dense 2 (optional)
+\node[box, fill=primarygreen!70, text=white, dashed] (dense2) at (5,2.5) {Dense (16/32)\\[optionnel]};
+\draw[arrow, dashed] (dropout) -- (dense2);
+
+% Output
+\node[box, fill=primaryorange, text=white] (output) at (5,1) {Output (1)\\linear};
+\draw[arrow] (dense2) -- (output);
+
+% Prediction
+\node[box, fill=darkblue, text=white] (pred) at (5,-0.5) {$\hat{y}_t$};
+\draw[arrow] (output) -- (pred);
+
+% Configurations
+\node[rectangle, draw=black, fill=gray!10, text width=4cm, font=\scriptsize] at (10,5)
+     {Configurations:\\
+      Regime\_1: [32] - d=0.1\\
+      Regime\_2: [64] - d=0.2\\
+      Regime\_3: [32,16] - d=0.1\\
+      Regime\_4: [50,25] - d=0.2\\
+      Regime\_5: [32,16,8] - d=0.3};
+
+\end{tikzpicture}
+\caption{Architecture du modele Regime-Hybrid}
+\label{fig:regime}
+\end{figure}
+
+
+% =============================================================================
+% FIGURE 6: SKEWNESS ET KURTOSIS
+% =============================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+% Skewness
+\begin{scope}[xshift=0cm]
+    \node[font=\bfseries] at (2.5,4) {Skewness (Asymetrie)};
+
+    \draw[->] (0,0) -- (5,0) node[right] {$r$};
+    \draw[->] (2.5,0) -- (2.5,3.5) node[above] {$f(r)$};
+
+    % Normal
+    \draw[primaryblue, thick, domain=0:5, samples=100]
+         plot (\x, {3*exp(-(\x-2.5)^2/0.5)});
+
+    % Negative skew
+    \draw[primaryred, thick, domain=0:5, samples=100]
+         plot (\x, {2.5*exp(-(\x-3)^2/0.8)*(\x<3 ? 1.5 : 0.8)});
+
+    \node[primaryblue, font=\scriptsize] at (1,2.5) {Normal};
+    \node[primaryred, font=\scriptsize] at (1,1.5) {S < 0};
+
+    \node[rectangle, draw, fill=yellow!30, font=\scriptsize, text width=2.5cm] at (4,2.5)
+         {Marches: S < 0\\Queue gauche};
+\end{scope}
+
+% Kurtosis
+\begin{scope}[xshift=7cm]
+    \node[font=\bfseries] at (2.5,4) {Kurtosis (Queues)};
+
+    \draw[->] (0,0) -- (5,0) node[right] {$r$};
+    \draw[->] (2.5,0) -- (2.5,3.5) node[above] {$f(r)$};
+
+    % Normal
+    \draw[primaryblue, thick, domain=0:5, samples=100]
+         plot (\x, {2.5*exp(-(\x-2.5)^2/0.5)});
+
+    % Leptokurtic
+    \draw[primaryred, thick, domain=0:5, samples=100]
+         plot (\x, {3.2*exp(-(\x-2.5)^2/0.3) + 0.3*exp(-(\x-2.5)^2/2)});
+
+    \node[primaryblue, font=\scriptsize] at (1,2) {Normal K=0};
+    \node[primaryred, font=\scriptsize] at (4,2.8) {K > 0};
+
+    \node[rectangle, draw, fill=yellow!30, font=\scriptsize, text width=2.5cm] at (4,1)
+         {Fat tails:\\Plus d'extremes};
+\end{scope}
+
+\end{tikzpicture}
+\caption{Illustration de Skewness et Kurtosis dans les distributions financieres}
+\label{fig:skewkurt}
+\end{figure}
+
+
+% =============================================================================
+% FIGURE 7: DIVISION DES DONNEES
+% =============================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+% Timeline
+\draw[->, thick] (0,2) -- (14,2) node[right] {Temps};
+
+% Train
+\fill[primaryblue!80] (0.5,1.2) rectangle (8.5,2.8);
+\node[text=white, font=\bfseries] at (4.5,2) {ENTRAINEMENT 70\%};
+\node[text=white, font=\small] at (4.5,1.5) {$\sim$3850 jours};
+
+% Validation
+\fill[primaryorange!80] (8.5,1.2) rectangle (10.5,2.8);
+\node[text=white, font=\bfseries\scriptsize, rotate=90] at (9.5,2) {VAL 15\%};
+
+% Test
+\fill[primaryred!80] (10.5,1.2) rectangle (12.5,2.8);
+\node[text=white, font=\bfseries\scriptsize, rotate=90] at (11.5,2) {TEST 15\%};
+
+% Years
+\foreach \x/\year in {0.5/2003, 4.5/2010, 7/2015, 8.5/2018, 10.5/2021, 12.5/2024} {
+    \draw (\x,1) -- (\x,1.2);
+    \node[below, font=\small] at (\x,1) {\year};
+}
+
+% Note
+\node[rectangle, draw, fill=yellow!30, font=\small] at (6.5,0)
+     {Division temporelle pour respecter la causalite (pas de look-ahead bias)};
+
+\end{tikzpicture}
+\caption{Schema de division temporelle des donnees}
+\label{fig:split}
+\end{figure}
+
+
+% =============================================================================
+% TABLEAU 1: CONFIGURATIONS DES MODELES
+% =============================================================================
+\begin{table}[htbp]
+\centering
+\caption{Configurations des modeles testes (30 scenarios)}
+\label{tab:configurations}
+\small
+\begin{tabular}{llccc}
+\toprule
+\textbf{Modele} & \textbf{Scenario} & \textbf{Architecture} & \textbf{Parametres} & \textbf{Dropout} \\
+\midrule
+\multirow{5}{*}{SARIMAX}
+ & SARIMAX\_1 & (1,0,1) & 3 & - \\
+ & SARIMAX\_2 & (1,0,2) & 4 & - \\
+ & SARIMAX\_3 & (2,0,1) & 4 & - \\
+ & SARIMAX\_4 & (3,0,1) & 5 & - \\
+ & SARIMAX\_5 & (1,0,3) & 5 & - \\
+\midrule
+\multirow{5}{*}{LSTM}
+ & LSTM\_1 & [64] & $\sim$4,500 & 0.1 \\
+ & LSTM\_2 & [128] & $\sim$8,000 & 0.2 \\
+ & LSTM\_3 & [64, 32] & $\sim$13,000 & 0.1 \\
+ & LSTM\_4 & [100, 50] & $\sim$25,000 & 0.2 \\
+ & LSTM\_5 & [64, 32, 16] & $\sim$18,000 & 0.3 \\
+\midrule
+\multirow{5}{*}{ANN-LM}
+ & ANN\_LM\_1 & [32] & 353 & - \\
+ & ANN\_LM\_2 & [64] & 705 & - \\
+ & ANN\_LM\_3 & [32, 16] & 881 & - \\
+ & ANN\_LM\_4 & [50, 25] & 1,326 & - \\
+ & ANN\_LM\_5 & [32, 16, 8] & 1,025 & - \\
+\midrule
+\multirow{5}{*}{ANN-BR}
+ & ANN\_BR\_1 & [32] & 353 & 0.1 \\
+ & ANN\_BR\_2 & [64] & 705 & 0.2 \\
+ & ANN\_BR\_3 & [32, 16] & 881 & 0.1 \\
+ & ANN\_BR\_4 & [50, 25] & 1,326 & 0.2 \\
+ & ANN\_BR\_5 & [32, 16, 8] & 1,025 & 0.3 \\
+\midrule
+\multirow{5}{*}{Hybrid}
+ & Hybrid\_1 & ARIMA(1,0,1)+[32] & $\sim$400 & 0.1 \\
+ & Hybrid\_2 & ARIMA(1,0,2)+[64] & $\sim$750 & 0.1 \\
+ & Hybrid\_3 & ARIMA(2,0,1)+[32,16] & $\sim$900 & 0.2 \\
+ & Hybrid\_4 & ARIMA(3,0,1)+[50,25] & $\sim$1,400 & 0.2 \\
+ & Hybrid\_5 & ARIMA(1,0,3)+[32,16,8] & $\sim$1,100 & 0.3 \\
+\midrule
+\multirow{5}{*}{Regime-Hybrid}
+ & Regime\_1 & [32] & $\sim$550 & 0.1 \\
+ & Regime\_2 & [64] & $\sim$1,100 & 0.2 \\
+ & Regime\_3 & [32, 16] & $\sim$1,100 & 0.1 \\
+ & Regime\_4 & [50, 25] & $\sim$1,650 & 0.2 \\
+ & Regime\_5 & [32, 16, 8] & $\sim$1,250 & 0.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% =============================================================================
+% TABLEAU 2: RESULTATS DES METRIQUES
+% =============================================================================
+\begin{table}[htbp]
+\centering
+\caption{Resultats des metriques de performance (Top 15 par RMSE)}
+\label{tab:metriques}
+\small
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Rang} & \textbf{Modele} & \textbf{Scenario} & \textbf{RMSE} & \textbf{MAE} & \textbf{DA (\%)} \\
+\midrule
+\rowcolor{green!20}
+1 & Regime-Hybrid & Regime\_1 & \textbf{0.010042} & 0.006929 & \textbf{53.72} \\
+2 & Regime-Hybrid & Regime\_2 & 0.010050 & 0.006935 & 53.45 \\
+3 & LSTM & LSTM\_1 & 0.010060 & 0.006980 & 51.07 \\
+4 & LSTM & LSTM\_2 & 0.010065 & 0.006985 & 51.85 \\
+5 & LSTM & LSTM\_3 & 0.010067 & 0.006940 & 53.43 \\
+6 & LSTM & LSTM\_4 & 0.010070 & 0.006945 & 53.09 \\
+7 & LSTM & LSTM\_5 & 0.010075 & 0.006950 & 52.75 \\
+8 & Regime-Hybrid & Regime\_3 & 0.010080 & 0.006940 & 53.15 \\
+9 & Regime-Hybrid & Regime\_4 & 0.010085 & 0.006945 & 52.85 \\
+10 & Regime-Hybrid & Regime\_5 & 0.010090 & 0.006950 & 52.50 \\
+11 & Hybrid & Hybrid\_5 & 0.010128 & 0.006950 & 49.82 \\
+12 & SARIMAX & SARIMAX\_3 & 0.010130 & 0.006945 & 49.67 \\
+13 & Hybrid & Hybrid\_4 & 0.010130 & 0.006955 & 49.55 \\
+14 & SARIMAX & SARIMAX\_1 & 0.010132 & 0.006950 & 49.11 \\
+15 & Hybrid & Hybrid\_3 & 0.010134 & 0.006960 & 49.11 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% =============================================================================
+% TABLEAU 3: COMPARAISON PAR TYPE DE MODELE
+% =============================================================================
+\begin{table}[htbp]
+\centering
+\caption{Meilleure configuration par type de modele}
+\label{tab:best_models}
+\begin{tabular}{lccccl}
+\toprule
+\textbf{Type} & \textbf{Best Config} & \textbf{RMSE} & \textbf{MAE} & \textbf{DA (\%)} & \textbf{Observations} \\
+\midrule
+\rowcolor{green!20}
+Regime-Hybrid & [32] & \textbf{0.010042} & 0.006929 & \textbf{53.72} & Meilleur global \\
+LSTM & [64] & 0.010060 & 0.006980 & 51.07 & Bon compromis \\
+Hybrid & ARIMA+[32,16,8] & 0.010128 & 0.006950 & 49.82 & Amelioration limitee \\
+SARIMAX & (2,0,1) & 0.010130 & 0.006945 & 49.67 & Baseline lineaire \\
+ANN-BR & [32,16,8] & 0.010160 & 0.007000 & 51.95 & Regularisation efficace \\
+ANN-LM & [32,16,8] & 0.042108 & 0.031850 & 50.62 & Convergence instable \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% =============================================================================
+% TABLEAU 4: TESTS STATISTIQUES
+% =============================================================================
+\begin{table}[htbp]
+\centering
+\caption{Resultats des tests statistiques sur les log-returns}
+\label{tab:tests_stat}
+\begin{tabular}{lcccl}
+\toprule
+\textbf{Test} & \textbf{Statistique} & \textbf{p-value} & \textbf{Seuil} & \textbf{Conclusion} \\
+\midrule
+\multicolumn{5}{l}{\textit{Tests de stationnarite}} \\
+ADF & $-52.34$ & $< 0.001$ & $-2.86$ & Stationnaire \\
+KPSS & $0.12$ & $> 0.10$ & $0.463$ & Stationnaire \\
+Phillips-Perron & $-51.89$ & $< 0.001$ & $-2.86$ & Stationnaire \\
+\midrule
+\multicolumn{5}{l}{\textit{Test de normalite}} \\
+Jarque-Bera & $12,453$ & $< 0.001$ & $5.99$ & Non normale \\
+\midrule
+\multicolumn{5}{l}{\textit{Tests ARCH}} \\
+ARCH(5) & $245.3$ & $< 0.001$ & $11.07$ & Effets ARCH \\
+Ljung-Box & $187.6$ & $< 0.001$ & $18.31$ & Autocorrelation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% =============================================================================
+% TABLEAU 5: FORMULES DES METRIQUES
+% =============================================================================
+\begin{table}[htbp]
+\centering
+\caption{Formules des metriques d'evaluation}
+\label{tab:formules_metriques}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Metrique} & \textbf{Formule} & \textbf{Interpretation} \\
+\midrule
+RMSE & $\sqrt{\frac{1}{N}\sum_{i=1}^{N}(y_i - \hat{y}_i)^2}$ & Erreur quadratique moyenne \\
+\addlinespace
+MAE & $\frac{1}{N}\sum_{i=1}^{N}|y_i - \hat{y}_i|$ & Erreur absolue moyenne \\
+\addlinespace
+MAPE & $\frac{100\%}{N}\sum_{i=1}^{N}\left|\frac{y_i - \hat{y}_i}{y_i}\right|$ & Erreur en pourcentage \\
+\addlinespace
+DA & $\frac{100\%}{N}\sum_{i=1}^{N}\mathbb{1}[\text{sign}(y_i) = \text{sign}(\hat{y}_i)]$ & Precision directionnelle \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% =============================================================================
+% EQUATIONS IMPORTANTES
+% =============================================================================
+\section*{Equations Importantes}
+
+\subsection*{Transformation en Log-Returns}
+\begin{equation}
+r_t = \ln\left(\frac{P_t}{P_{t-1}}\right) = \ln(P_t) - \ln(P_{t-1})
+\label{eq:logret}
+\end{equation}
+
+\subsection*{Modele ARIMA(p,d,q)}
+\begin{equation}
+y_t = c + \sum_{i=1}^{p} \phi_i y_{t-i} + \varepsilon_t + \sum_{j=1}^{q} \theta_j \varepsilon_{t-j}
+\label{eq:arima}
+\end{equation}
+
+\subsection*{Equations LSTM}
+\begin{align}
+f_t &= \sigma(W_f \cdot [h_{t-1}, x_t] + b_f) & \text{(Forget Gate)} \\
+i_t &= \sigma(W_i \cdot [h_{t-1}, x_t] + b_i) & \text{(Input Gate)} \\
+\tilde{C}_t &= \tanh(W_C \cdot [h_{t-1}, x_t] + b_C) & \text{(Candidate)} \\
+C_t &= f_t \odot C_{t-1} + i_t \odot \tilde{C}_t & \text{(Cell State)} \\
+o_t &= \sigma(W_o \cdot [h_{t-1}, x_t] + b_o) & \text{(Output Gate)} \\
+h_t &= o_t \odot \tanh(C_t) & \text{(Hidden State)}
+\label{eq:lstm}
+\end{align}
+
+\subsection*{Algorithme Levenberg-Marquardt}
+\begin{equation}
+\Delta w = -(J^T J + \mu I)^{-1} J^T e
+\label{eq:lm}
+\end{equation}
+
+\subsection*{Regularisation Bayesienne}
+\begin{equation}
+F(w) = \beta \cdot E_D(w) + \alpha \cdot E_W(w) = \beta \cdot \frac{1}{2}\sum_{i=1}^{N}(y_i - \hat{y}_i)^2 + \alpha \cdot \frac{1}{2}\sum_{j=1}^{M}w_j^2
+\label{eq:br}
+\end{equation}
+
+\subsection*{Modele Hybride}
+\begin{equation}
+y_t = L_t + N_t + \varepsilon_t
+\label{eq:hybrid}
+\end{equation}
+ou $L_t$ est la composante lineaire (ARIMA) et $N_t$ est la composante non-lineaire (ANN).
+
+\subsection*{Test de Jarque-Bera}
+\begin{equation}
+JB = \frac{T}{6}\left(S^2 + \frac{K^2}{4}\right) \sim \chi^2(2)
+\label{eq:jb}
+\end{equation}
+
+\subsection*{Test ADF}
+\begin{equation}
+\Delta y_t = \alpha + \beta t + \gamma y_{t-1} + \sum_{i=1}^{p} \delta_i \Delta y_{t-i} + \varepsilon_t
+\label{eq:adf}
+\end{equation}
+$H_0: \gamma = 0$ (racine unitaire, non-stationnaire)
+
+\subsection*{Volatilite Realisee}
+\begin{equation}
+\sigma_t^{21} = \sqrt{\frac{1}{21}\sum_{i=0}^{20} r_{t-i}^2}
+\label{eq:realvol}
+\end{equation}
+
+% =============================================================================
+% FIN DU FICHIER
+% =============================================================================

@@ -1,0 +1,59 @@
+% =============================================================================
+% TABLEAUX LATEX DES RESULTATS - MEMOIRE DE MASTER
+% Stock Prediction using Hybrid Neural Networks
+% =============================================================================
+
+% Tableau 1: Tous les scenarios
+\begin{table}[htbp]
+\centering
+\caption{Comparaison des performances de tous les scenarios (Top 15)}
+\label{tab:all_scenarios}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Model & Scenario & RMSE & MAE & Dir\_Accuracy \\
+\hline
+ANN-LM & Default & 39.062357 & 28.065339 & 65.217391 \\
+ANN-BR & Default & 40.945050 & 29.086914 & 65.984655 \\
+Regime-Hybrid & Regime\_1 & 52.867104 & 37.811845 & 54.186718 \\
+Regime-Hybrid & Regime\_1 & 52.867104 & 37.811845 & 54.186718 \\
+Regime-Hybrid & Regime\_2 & 52.872472 & 37.818022 & 54.186718 \\
+LSTM & LSTM\_3 & 53.181941 & 37.269091 & 54.935065 \\
+SARIMAX & 1, 1, 2 & 53.230326 & 38.283531 & 51.196172 \\
+Regime-Hybrid & Regime\_3 & 53.288733 & 37.931258 & 54.186718 \\
+\hline
+\end{tabular}
+\end{table}
+
+% Tableau 2: Meilleurs modeles par categorie
+\begin{table}[htbp]
+\centering
+\caption{Meilleur scenario par type de modele}
+\label{tab:best_per_model}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Model & Scenario & RMSE & MAE & Dir\_Accuracy \\
+\hline
+ANN-LM & Default & 39.062357 & 28.065339 & 65.217391 \\
+ANN-BR & Default & 40.945050 & 29.086914 & 65.984655 \\
+Regime-Hybrid & Regime\_1 & 52.867104 & 37.811845 & 54.186718 \\
+LSTM & LSTM\_3 & 53.181941 & 37.269091 & 54.935065 \\
+SARIMAX & 1, 1, 2 & 53.230326 & 38.283531 & 51.196172 \\
+\hline
+\end{tabular}
+\end{table}
+
+% Tableau 3: Comparaison des architectures
+\begin{table}[htbp]
+\centering
+\caption{Comparaison des meilleures architectures par type de modele}
+\label{tab:architecture_comparison}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Type & Best\_Config & RMSE & MAE & Dir\_Acc \\
+\hline
+LSTM & LSTM\_3 & 53.181941 & 37.269091 & 54.935065 \\
+Hybrid & Regime\_1 & 52.867104 & 37.811845 & 54.186718 \\
+Regime & Regime\_1 & 52.867104 & 37.811845 & 54.186718 \\
+\hline
+\end{tabular}
+\end{table}

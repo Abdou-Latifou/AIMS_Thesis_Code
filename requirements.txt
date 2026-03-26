@@ -1,0 +1,62 @@
+# =============================================================================
+# Requirements for Stock Market Prediction Project
+# Master's Thesis - AIMS
+# =============================================================================
+
+# Core Scientific Computing
+numpy>=1.21.0
+pandas>=1.3.0
+scipy>=1.7.0
+
+# Data Collection
+yfinance>=0.2.0
+
+# Statistical Analysis
+statsmodels>=0.13.0
+arch>=5.0.0  # For GARCH and unit root tests
+
+# Machine Learning
+scikit-learn>=1.0.0
+
+# Deep Learning
+tensorflow>=2.10.0
+# Alternative: torch>=1.10.0 (if using PyTorch)
+
+# Regime Detection
+ruptures>=1.1.0  # For structural break detection
+
+# Visualization
+matplotlib>=3.5.0
+seaborn>=0.11.0
+
+# Utilities
+tqdm>=4.62.0  # Progress bars
+joblib>=1.1.0  # Parallel processing
+
+# Jupyter Support (optional, for notebooks)
+jupyter>=1.0.0
+ipykernel>=6.0.0
+
+# =============================================================================
+# Installation Instructions:
+# =============================================================================
+#
+# 1. Create virtual environment:
+#    python -m venv venv
+#
+# 2. Activate environment:
+#    Windows: venv\Scripts\activate
+#    Linux/Mac: source venv/bin/activate
+#
+# 3. Install requirements:
+#    pip install -r requirements.txt
+#
+# 4. Run the analysis:
+#    python main.py --target SP500
+#
+# For quick testing:
+#    python main.py --target SP500 --quick
+#
+# To skip data download (use existing data):
+#    python main.py --target SP500 --skip-download
+# =============================================================================

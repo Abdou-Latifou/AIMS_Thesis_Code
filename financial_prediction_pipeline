@@ -1,0 +1,27 @@
+digraph "ML Pipeline" {
+	bgcolor=white rankdir=LR
+	node [color=black fontname=Helvetica fontsize=12 shape=rectangle style="filled,rounded"]
+	A [label="Raw Data
+(Closing Prices)" fillcolor="#AED6F1"]
+	B [label="Log Return Transformation
+r_t = ln(P_t / P_{t-1})" fillcolor="#A9DFBF"]
+	C [label="Normalization
+MinMaxScaler" fillcolor="#F9E79F"]
+	D [label="Model Training
+(on normalized returns)" fillcolor="#F5CBA7"]
+	E [label="Predict Normalized Returns" fillcolor="#D7BDE2"]
+	F [label="Inverse Scaling
+(real returns)" fillcolor="#AED6F1"]
+	G [label="Price Reconstruction
+P̂_t = P_{t-1} * exp(r̂_t)" fillcolor="#A9DFBF"]
+	H [label="Evaluation
+RMSE | MAE | MAPE | Directional Accuracy" fillcolor="#F1948A"]
+	edge [arrowsize=1 color=black penwidth=2]
+	A -> B
+	B -> C
+	C -> D
+	D -> E
+	E -> F
+	F -> G
+	G -> H
+}

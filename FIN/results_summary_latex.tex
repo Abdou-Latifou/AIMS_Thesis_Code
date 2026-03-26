@@ -1,0 +1,28 @@
+
+% =============================================================================
+% RESUME DES RESULTATS - FORMAT THESE
+% =============================================================================
+
+\section{Resultats des Experimentations}
+
+\subsection{Performance des Modeles}
+
+Le tableau \ref{tab:all_scenarios} presente les resultats de performance
+pour tous les scenarios testes. Les metriques utilisees sont:
+\begin{itemize}
+    \item RMSE (Root Mean Square Error): Erreur quadratique moyenne
+    \item MAE (Mean Absolute Error): Erreur absolue moyenne
+    \item Directional Accuracy: Precision directionnelle (\%)
+\end{itemize}
+
+\subsection{Analyse Comparative}
+
+Le tableau \ref{tab:best_per_model} resume les meilleures configurations
+pour chaque type de modele. Les resultats montrent que:
+
+\begin{enumerate}
+    \item Les modeles hybrides (Regime-Hybrid) obtiennent les meilleures performances
+    \item Les architectures a 2-3 couches surpassent generalement les architectures simples
+    \item Le dropout optimal varie entre 0.1 et 0.2 selon le modele
+\end{enumerate}
+
